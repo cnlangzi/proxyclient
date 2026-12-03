@@ -2,8 +2,8 @@ github.com/andybalholm/brotli v1.2.0 h1:ukwgCxwYrmACq68yiUqwIWnGY0cTPox/M94sVwTo
 github.com/andybalholm/brotli v1.2.0/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/apernet/hysteria/core/v2 v2.14.0 h1:s0ZJKT1cRWc4/GLIDXdFKvnV+QINLvgtpyi3i/60WNQ=
 github.com/apernet/hysteria/core/v2 v2.14.0/go.mod h1:Fe4Ywiw6XVN0LG/aFne29Lwo8vkQwJWpEZHJ3bzXNHQ=
-github.com/apernet/hysteria/extras/v2 v2.13.0 h1:cenZ6WcsvwyNvRAUjqNxjDcyAJH7GeGP8DLuSRFSfyo=
-github.com/apernet/hysteria/extras/v2 v2.13.0/go.mod h1:UeJrvFSznan/9LWT0v1Z4QpCop+mZ/jbduGC3UIw2CM=
+github.com/apernet/hysteria/extras/v2 v2.14.0 h1:1x/2Uz31DdKuccgSCVktElhj24bUZ2Wkqfe7cNMHBTY=
+github.com/apernet/hysteria/extras/v2 v2.14.0/go.mod h1:70p/AWd7YiYKcKJLiarrUJhiq3sDv3vrBtNlJrxVrhU=
 github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a h1:uCIlOCbXUtBkFk47HxIkQieCkV+zKv5VCDawLtj3Pkc=
 github.com/apernet/quic-go v0.65.1-0.20261109005002-2895f039137a/go.mod h1:J7UZVOMF2M1LiE3iiUZWPuy8YCPAcLJOwVURrfJCvc0=
 github.com/cloudflare/circl v1.6.2 h1:hL7VBpHHKzrV5WTfHCaBsgx/HGbBYlgrwvNXEVDYYsQ=
