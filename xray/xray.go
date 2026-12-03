@@ -24,7 +24,8 @@ import (
 	// Developer preview features
 	// _ "github.com/xtls/xray-core/app/observatory"
 	// Inbound and outbound proxies.
-	_ "github.com/xtls/xray-core/proxy/blackhole"
+	// Note: "blackhole" is no longer a separate proxy package; it is now
+	// implemented by proxy/freedom with a blocking firewall rule.
 	_ "github.com/xtls/xray-core/proxy/dns"
 	_ "github.com/xtls/xray-core/proxy/dokodemo"
 	_ "github.com/xtls/xray-core/proxy/freedom"
@@ -49,13 +50,11 @@ import (
 	_ "github.com/xtls/xray-core/transport/internet/udp"
 	_ "github.com/xtls/xray-core/transport/internet/websocket"
 	// Transport headers
+	// Note: the srtp/tls/utp/wechat/wireguard packet headers were consolidated
+	// into transport/internet/finalmask/mkcp/header and are no longer
+	// separately registered packages.
 	_ "github.com/xtls/xray-core/transport/internet/headers/http"
 	_ "github.com/xtls/xray-core/transport/internet/headers/noop"
-	_ "github.com/xtls/xray-core/transport/internet/headers/srtp"
-	_ "github.com/xtls/xray-core/transport/internet/headers/tls"
-	_ "github.com/xtls/xray-core/transport/internet/headers/utp"
-	_ "github.com/xtls/xray-core/transport/internet/headers/wechat"
-	_ "github.com/xtls/xray-core/transport/internet/headers/wireguard"
 	// JSON & TOML & YAML
 	_ "github.com/xtls/xray-core/main/json"
 )

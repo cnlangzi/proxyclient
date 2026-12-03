@@ -12,12 +12,10 @@ import (
 
 // convertSSRMethod converts SSR encryption method to Xray supported method
 func convertSSRMethod(method string) (string, error) {
-	// Encryption methods supported by Xray
+	// Encryption methods supported by Xray.
+	// Note: the legacy stream ciphers (aes-128-cfb, aes-256-cfb, chacha20,
+	// chacha20-ietf) are not supported by xray-core and are rejected here.
 	methodMap := map[string]string{
-		"aes-128-cfb":             "aes-128-cfb",
-		"aes-256-cfb":             "aes-256-cfb",
-		"chacha20":                "chacha20",
-		"chacha20-ietf":           "chacha20-ietf",
 		"aes-128-gcm":             "aes-128-gcm",
 		"aes-256-gcm":             "aes-256-gcm",
 		"chacha20-poly1305":       "chacha20-poly1305",
@@ -116,17 +114,14 @@ func SSRToXRay(u *url.URL, port int) ([]byte, int, error) {
 	}
 
 	// Shadowsocks outbound settings
+	// Note: the legacy "servers" array form was removed upstream; the settings
+	// are now flat, and "uot" is no longer a supported field.
 	ssSettings := map[string]interface{}{
-		"servers": []map[string]interface{}{
-			{
-				"address":  cfg.Server,
-				"port":     cfg.Port,
-				"method":   xrayMethod,
-				"password": effectivePassword,
-				"uot":      true,
-				"level":    0,
-			},
-		},
+		"address":  cfg.Server,
+		"port":     cfg.Port,
+		"method":   xrayMethod,
+		"password": effectivePassword,
+		"level":    0,
 	}
 
 	// Create configuration based on Xray JSON format
@@ -157,10 +152,6 @@ func SSRToXRay(u *url.URL, port int) ([]byte, int, error) {
 				Tag:      "shadowsocks-out",
 				Protocol: "shadowsocks",
 				Settings: ssSettings,
-				Mux: &Mux{
-					Enabled:     false,
-					Concurrency: 8,
-				},
 			},
 			{
 				Tag:      "direct",

@@ -1,5 +1,22 @@
 package xray
 
+import (
+	"fmt"
+	"strings"
+)
+
+// warnAllowInsecureRemoved reports that the "allowInsecure" URL parameter was
+// requested but cannot be honoured.
+//
+// xray-core removed the option, so peer certificates are always verified now.
+// Silently downgrading would be misleading, hence the warning.
+func warnAllowInsecureRemoved(value string) {
+	if value == "" || strings.ToLower(value) == "false" || value == "0" {
+		return
+	}
+	fmt.Printf("[proxyclient] warning: \"allowInsecure\" was removed from xray-core and is ignored; TLS certificates are always verified now\n")
+}
+
 // General configuration structure, matching the Xray configuration format
 type XRayConfig struct {
 	Log       *LogConfig     `json:"log,omitempty"`
@@ -70,7 +87,6 @@ type StreamSettings struct {
 	HTTPSettings    *HTTPSettings    `json:"httpSettings,omitempty"`
 	QUICSettings    *QUICSettings    `json:"quicSettings,omitempty"`
 	GRPCSettings    *GRPCSettings    `json:"grpcSettings,omitempty"`
-	XTLSSettings    *TLSSettings     `json:"xtlsSettings,omitempty"`    // Added XTLS support
 	RealitySettings *RealitySettings `json:"realitySettings,omitempty"` // Added Reality support
 	XHTTPSettings   *XHTTPSettings   `json:"xhttpSettings,omitempty"`   // Added XHTTP support
 }
@@ -84,11 +100,18 @@ type RealitySettings struct {
 	SpiderX     string `json:"spiderX,omitempty"`
 }
 
+// TLSSettings holds the TLS configuration of a stream.
+//
+// Note: "allowInsecure" was removed from xray-core; certificate verification is
+// always enforced now. Use "pinnedPeerCertSha256" to pin a self-signed
+// certificate and "verifyPeerCertByName" to verify the peer against a
+// different name than the one used for the connection.
 type TLSSettings struct {
-	ServerName    string   `json:"serverName,omitempty"`
-	ALPN          []string `json:"alpn,omitempty"`
-	AllowInsecure bool     `json:"allowInsecure,omitempty"`
-	Fingerprint   string   `json:"fingerprint,omitempty"`
+	ServerName           string   `json:"serverName,omitempty"`
+	ALPN                 []string `json:"alpn,omitempty"`
+	Fingerprint          string   `json:"fingerprint,omitempty"`
+	PinnedPeerCertSha256 string   `json:"pinnedPeerCertSha256,omitempty"`
+	VerifyPeerCertByName string   `json:"verifyPeerCertByName,omitempty"`
 }
 
 type TCPSettings struct {

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"runtime"
 	"strings"
 
 	"github.com/cnlangzi/proxyclient"
@@ -31,21 +30,15 @@ func VlessToXRay(vu *VlessURL, port int) ([]byte, int, error) {
 	cfg := vu.Config
 
 	// Create VLESS outbound configuration
+	// Note: the legacy "vnext" array form was removed upstream; the settings
+	// are now flat.
 	vlessSettings := map[string]interface{}{
-		"vnext": []map[string]interface{}{
-			{
-				"address": cfg.Address,
-				"port":    cfg.Port,
-				"users": []map[string]interface{}{
-					{
-						"id":         cfg.UUID,
-						"flow":       cfg.Flow,
-						"encryption": cfg.Encryption,
-						"level":      0,
-					},
-				},
-			},
-		},
+		"address":    cfg.Address,
+		"port":       cfg.Port,
+		"id":         cfg.UUID,
+		"flow":       cfg.Flow,
+		"encryption": cfg.Encryption,
+		"level":      0,
 	}
 
 	// Create stream settings
@@ -57,8 +50,7 @@ func VlessToXRay(vu *VlessURL, port int) ([]byte, int, error) {
 	// Configure TLS - update this section
 	if cfg.Security == "tls" {
 		streamSettings.TLSSettings = &TLSSettings{
-			ServerName:    cfg.SNI,
-			AllowInsecure: cfg.AllowInsecure, // Use the value read from configuration
+			ServerName: cfg.SNI,
 		}
 
 		if cfg.Fingerprint != "" {
@@ -71,19 +63,20 @@ func VlessToXRay(vu *VlessURL, port int) ([]byte, int, error) {
 	}
 
 	// Configure XTLS - update this section
+	// Note: legacy XTLS was removed from xray-core; "xtls-rprx-vision" flow over
+	// TLS (or REALITY) is the supported replacement.
 	if cfg.Security == "xtls" {
-		streamSettings.Security = "xtls"
-		streamSettings.XTLSSettings = &TLSSettings{
-			ServerName:    cfg.SNI,
-			AllowInsecure: cfg.AllowInsecure, // Use the value read from configuration
+		streamSettings.Security = "tls"
+		streamSettings.TLSSettings = &TLSSettings{
+			ServerName: cfg.SNI,
 		}
 
 		if cfg.Fingerprint != "" {
-			streamSettings.XTLSSettings.Fingerprint = cfg.Fingerprint
+			streamSettings.TLSSettings.Fingerprint = cfg.Fingerprint
 		}
 
 		if cfg.ALPN != "" {
-			streamSettings.XTLSSettings.ALPN = strings.Split(cfg.ALPN, ",")
+			streamSettings.TLSSettings.ALPN = strings.Split(cfg.ALPN, ",")
 		}
 	}
 
@@ -179,10 +172,6 @@ func VlessToXRay(vu *VlessURL, port int) ([]byte, int, error) {
 				Protocol:       "vless",
 				Settings:       vlessSettings,
 				StreamSettings: streamSettings,
-				Mux: &Mux{
-					Enabled:     false,
-					Concurrency: runtime.NumCPU(),
-				},
 			},
 			{
 				Tag:      "direct",

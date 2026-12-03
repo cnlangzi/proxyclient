@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"runtime"
 	"strings"
 
 	"github.com/cnlangzi/proxyclient"
@@ -31,16 +30,13 @@ func TrojanToXRay(u *url.URL, port int) ([]byte, int, error) {
 	}
 
 	// Create Trojan outbound configuration
+	// Note: the legacy "servers" array form was removed upstream; the settings
+	// are now flat, and trojan no longer carries a "flow" field.
 	trojanSettings := map[string]interface{}{
-		"servers": []map[string]interface{}{
-			{
-				"address":  cfg.Address,
-				"port":     cfg.Port,
-				"password": cfg.Password,
-				"flow":     cfg.Flow,
-				"level":    0,
-			},
-		},
+		"address":  cfg.Address,
+		"port":     cfg.Port,
+		"password": cfg.Password,
+		"level":    0,
 	}
 
 	// Create stream settings
@@ -53,8 +49,7 @@ func TrojanToXRay(u *url.URL, port int) ([]byte, int, error) {
 	switch cfg.Security {
 	case "tls":
 		streamSettings.TLSSettings = &TLSSettings{
-			ServerName:    cfg.SNI,
-			AllowInsecure: cfg.AllowInsecure, // Use the value read from configuration
+			ServerName: cfg.SNI,
 		}
 
 		if cfg.Fingerprint != "" {
@@ -66,18 +61,19 @@ func TrojanToXRay(u *url.URL, port int) ([]byte, int, error) {
 		}
 	case "xtls":
 		// Handle XTLS case
-		streamSettings.Security = "xtls"
-		streamSettings.XTLSSettings = &TLSSettings{
-			ServerName:    cfg.SNI,
-			AllowInsecure: cfg.AllowInsecure, // Use the value read from configuration
+		// Note: legacy XTLS was removed from xray-core; "xtls-rprx-vision" flow
+		// over TLS (or REALITY) is the supported replacement.
+		streamSettings.Security = "tls"
+		streamSettings.TLSSettings = &TLSSettings{
+			ServerName: cfg.SNI,
 		}
 
 		if cfg.Fingerprint != "" {
-			streamSettings.XTLSSettings.Fingerprint = cfg.Fingerprint
+			streamSettings.TLSSettings.Fingerprint = cfg.Fingerprint
 		}
 
 		if cfg.ALPN != "" {
-			streamSettings.XTLSSettings.ALPN = strings.Split(cfg.ALPN, ",")
+			streamSettings.TLSSettings.ALPN = strings.Split(cfg.ALPN, ",")
 		}
 	case "reality":
 		// Handle Reality case
@@ -168,10 +164,6 @@ func TrojanToXRay(u *url.URL, port int) ([]byte, int, error) {
 				Protocol:       "trojan",
 				Settings:       trojanSettings,
 				StreamSettings: streamSettings,
-				Mux: &Mux{
-					Enabled:     false,
-					Concurrency: runtime.NumCPU(),
-				},
 			},
 			{
 				Tag:      "direct",

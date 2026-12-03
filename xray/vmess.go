@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"runtime"
 	"strings"
 
 	"github.com/cnlangzi/proxyclient"
@@ -77,27 +76,16 @@ func createCompleteVmessConfig(vmess *VmessConfig, port int) *XRayConfig {
 				Tag:      "vmess-out",
 				Protocol: "vmess",
 				Settings: map[string]interface{}{
-					"vnext": []map[string]interface{}{
-						{
-							"address": vmess.Add,
-							"port":    vmess.Port.Value(),
-							"users": []map[string]interface{}{
-								{
-									"id":       vmess.ID,
-									"alterId":  vmess.Aid.Value(),
-									"security": getSecurityMethod(vmess),
-									"level":    0,
-									"flow":     vmess.Flow, // XTLS Flow support
-								},
-							},
-						},
-					},
+					// Note: the legacy "vnext" array form was removed upstream;
+					// the settings are now flat. VMess accounts no longer carry
+					// "alterId" or "flow".
+					"address":  vmess.Add,
+					"port":     vmess.Port.Value(),
+					"id":       vmess.ID,
+					"security": getSecurityMethod(vmess),
+					"level":    0,
 				},
 				StreamSettings: buildEnhancedStreamSettings(vmess),
-				Mux: &Mux{
-					Enabled:     false,
-					Concurrency: runtime.NumCPU(),
-				},
 			},
 			{
 				Tag:      "direct",
@@ -136,8 +124,7 @@ func buildEnhancedStreamSettings(vmess *VmessConfig) *StreamSettings {
 	// Configure TLS
 	if tls == "tls" || tls == "true" {
 		ss.TLSSettings = &TLSSettings{
-			ServerName:    vmess.Host,
-			AllowInsecure: vmess.AllowInsecure, // Use the value read from configuration
+			ServerName: vmess.Host,
 		}
 
 		if vmess.SNI != "" {
@@ -154,23 +141,24 @@ func buildEnhancedStreamSettings(vmess *VmessConfig) *StreamSettings {
 	}
 
 	// Configure XTLS
+	// Note: legacy XTLS was removed from xray-core; "xtls-rprx-vision" flow over
+	// TLS (or REALITY) is the supported replacement.
 	if tls == "xtls" {
-		ss.Security = "xtls"
-		ss.XTLSSettings = &TLSSettings{
-			ServerName:    vmess.Host,
-			AllowInsecure: vmess.AllowInsecure, // Use the value read from configuration
+		ss.Security = "tls"
+		ss.TLSSettings = &TLSSettings{
+			ServerName: vmess.Host,
 		}
 
 		if vmess.SNI != "" {
-			ss.XTLSSettings.ServerName = vmess.SNI
+			ss.TLSSettings.ServerName = vmess.SNI
 		}
 
 		if vmess.Alpn != "" {
-			ss.XTLSSettings.ALPN = strings.Split(vmess.Alpn, ",")
+			ss.TLSSettings.ALPN = strings.Split(vmess.Alpn, ",")
 		}
 
 		if vmess.Fp != "" {
-			ss.XTLSSettings.Fingerprint = vmess.Fp
+			ss.TLSSettings.Fingerprint = vmess.Fp
 		}
 	}
 

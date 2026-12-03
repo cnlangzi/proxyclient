@@ -122,7 +122,7 @@ func ParseVlessURL(u *url.URL) (*VlessURL, error) {
 		Port:          port,
 		Encryption:    "none", // VLESS default encryption is none
 		Type:          "tcp",  // Default transport type
-		AllowInsecure: true,
+		AllowInsecure: false,
 		raw:           u,
 		Remark:        u.Fragment,
 	}
@@ -186,9 +186,8 @@ func ParseVlessURL(u *url.URL) (*VlessURL, error) {
 	}
 
 	if v := query.Get("allowInsecure"); v != "" {
-		if strings.ToLower(v) == "false" || v == "0" {
-			cfg.AllowInsecure = false
-		}
+		warnAllowInsecureRemoved(v)
+		cfg.AllowInsecure = false
 	}
 
 	return &VlessURL{
