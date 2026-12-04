@@ -112,12 +112,15 @@ func ParseVmessURL(u *url.URL) (*VmessURL, error) {
 	}
 
 	// Parse to VMessConfig
-	vmess := &VmessConfig{
-		AllowInsecure: true,
-	}
+	vmess := &VmessConfig{}
 
 	if err := json.Unmarshal(decoded, vmess); err != nil {
 		return nil, fmt.Errorf("JSON parsing failed: %w", err)
+	}
+
+	if vmess.AllowInsecure {
+		warnAllowInsecureRemoved("true")
+		vmess.AllowInsecure = false
 	}
 
 	vmess.raw = u

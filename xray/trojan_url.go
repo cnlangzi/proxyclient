@@ -120,7 +120,7 @@ func ParseTrojanURL(u *url.URL) (*TrojanURL, error) {
 		Port:          port,
 		Security:      "tls", // Trojan defaults to TLS
 		Type:          "tcp", // Default transport type
-		AllowInsecure: true,
+		AllowInsecure: false,
 		Remark:        u.Fragment,
 	}
 
@@ -168,9 +168,8 @@ func ParseTrojanURL(u *url.URL) (*TrojanURL, error) {
 	}
 
 	if v := query.Get("allowInsecure"); v != "" {
-		if strings.ToLower(v) == "false" || v == "0" {
-			config.AllowInsecure = false
-		}
+		warnAllowInsecureRemoved(v)
+		config.AllowInsecure = false
 	}
 
 	config.raw = u
