@@ -3,7 +3,7 @@ module github.com/cnlangzi/proxyclient
 go 1.27
 
 require (
-	github.com/apernet/hysteria/core/v2 v2.14.0
+	github.com/apernet/hysteria/core/v2 v2.14.1
 	github.com/apernet/hysteria/extras/v2 v2.14.0
 	github.com/sagernet/sing v0.9.6
 	github.com/sagernet/sing-shadowsocks v0.2.8
@@ -52,7 +52,7 @@ require (
 	go4.org/netipx v0.0.0-20231129151722-fdeea329fbba // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261020153306-9f2b28d4331a // indirect
-	golang.org/x/exp v0.0.0-20240506185415-9bf2ced13842 // indirect
+	golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
